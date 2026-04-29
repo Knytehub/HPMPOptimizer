@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HP / MP Optimizer</title>
+<style>
+:root {
+  --bg: #0e1014;
+  --surface: #16191e;
+  --surface-2: #1c2027;
+  --border: #2a2e36;
+  --border-strong: #353a44;
+  --text: #e6e8eb;
+  --text-2: #9aa0a6;
+  --text-3: #686c74;
+  --accent: #4dabf7;
+  --success: #51cf66;
+  --warning: #ffa94d;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  padding: 32px 16px;
+}
+
+.container { max-width: 1100px; margin: 0 auto; }
+
+h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
+h2 { font-size: 16px; font-weight: 600; margin: 0; letter-spacing: -0.005em; }
+h3 { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+
+.subtitle { color: var(--text-2); margin: 0 0 24px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+.card-header {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-2);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  font-weight: 500;
+}
+.card-body { padding: 16px; }
+
+.input-grid { display: grid; gap: 12px; }
+.input-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.input-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+.input-grid + .input-grid { margin-top: 12px; }
+
+@media (max-width: 720px) {
+  .input-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .input-grid.cols-5 { grid-template-columns: repeat(2, 1fr); }
+}
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label {
+  font-size: 11px;
+  color: var(--text-2);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.field input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+.field input:focus { border-color: var(--accent); }
+.field .hint { font-size: 11px; color: var(--text-3); }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.stat-value.accent { color: var(--accent); }
+.stat-label { font-size: 12px; color: var(--text-2); }
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 13.5px;
+  border-bottom: 1px solid var(--border);
+}
+tr:last-child td { border-bottom: none; }
+th {
+  background: var(--surface);
+  font-weight: 500;
+  color: var(--text-2);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+td.num, th.num { text-align: right; }
+
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid;
+}
+.pill.success {
+  background: rgba(81, 207, 102, 0.12);
+  color: var(--success);
+  border-color: rgba(81, 207, 102, 0.35);
+}
+.pill.warning {
+  background: rgba(255, 169, 77, 0.12);
+  color: var(--warning);
+  border-color: rgba(255, 169, 77, 0.35);
+}
+
+.row-flex {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.section { margin-bottom: 28px; }
+
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (max-width: 720px) { .formula-grid { grid-template-columns: 1fr; } }
+
+.muted { color: var(--text-2); font-size: 13px; margin: 4px 0; }
+.note { font-size: 13.5px; margin: 4px 0; }
+.note strong { color: var(--text); font-weight: 600; }
+
+.preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.preset {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.preset:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+footer {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-3);
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>HP / MP Optimizer</h1>
+  <p class="subtitle">Minimum-EXP plan to reach a target HP and MP given current stats and free points.</p>
+
+  <div class="preset-row">
+    <button class="preset" data-preset="char1">Load Character 1</button>
+    <button class="preset" data-preset="char2">Load Character 2</button>
+    <button class="preset" data-preset="reset">Clear</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">Character inputs</div>
+    <div class="card-body">
+      <div class="input-grid cols-4">
+        <div class="field"><label>Current HP</label><input type="number" id="hp" value="8549"></div>
+        <div class="field"><label>Target HP</label><input type="number" id="hpTarget" value="12500"></div>
+        <div class="field"><label>Current MP</label><input type="number" id="mp" value="3168"></div>
+        <div class="field"><label>Target MP</label><input type="number" id="mpTarget" value="6250"></div>
+      </div>
+      <div class="input-grid cols-5">
+        <div class="field"><label>STR</label><input type="number" id="str" value="85"><div class="hint">+25 HP / pt</div></div>
+        <div class="field"><label>CON</label><input type="number" id="con" value="34"><div class="hint">+50 HP / pt</div></div>
+        <div class="field"><label>INT</label><input type="number" id="int" value="8"><div class="hint">+20 MP / pt</div></div>
+        <div class="field"><label>WIS</label><input type="number" id="wis" value="17"><div class="hint">+40 MP / pt</div></div>
+        <div class="field"><label>Free points</label><input type="number" id="free" value="52"><div class="hint">spend before EXP</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row-flex">
+    <h2>Plan summary</h2>
+    <span id="status" class="pill success">Targets met</span>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value accent" id="totalCost">—</div>
+      <div class="stat-label">Total EXP cost</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="hpCostStat">—</div>
+      <div class="stat-label" id="hpStatLabel">HP gain</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="mpCostStat">—</div>
+      <div class="stat-label" id="mpStatLabel">MP gain</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value" id="finalStats">—</div>
+      <div class="stat-label">Final HP / MP</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 style="margin-bottom: 6px;">Action plan</h2>
+    <p class="muted" style="margin-bottom: 10px;">
+      Direct buys go first while HP/MP are still cheap. Free points come before EXP-purchased stats (game rule). EXP stat buys go last.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th class="num" style="width: 40px;">#</th>
+          <th>Action</th>
+          <th class="num" style="width: 80px;">Times</th>
+          <th>Effect</th>
+          <th class="num" style="width: 140px;">EXP cost</th>
+        </tr>
+      </thead>
+      <tbody id="planTable"></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 style="margin-bottom: 10px;">Final stats</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Stat</th>
+          <th class="num">Before</th>
+          <th class="num">Free</th>
+          <th class="num">EXP</th>
+          <th class="num">After</th>
+          <th class="num">Bonus</th>
+        </tr>
+      </thead>
+      <tbody id="statsTable"></tbody>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2 style="margin-bottom: 10px;">Formulas</h2>
+    <div class="formula-grid">
+      <div class="card">
+        <div class="card-header">Direct buys</div>
+        <div class="card-body">
+          <p class="note"><strong>+50 HP at HP = h:</strong> cost = 500 · h</p>
+          <p class="note"><strong>+25 MP at MP = m:</strong> cost = 500 · m + 12,500</p>
+          <p class="muted">P direct HP from h₀: 500·P·h₀ + 12,500·P·(P−1)</p>
+          <p class="muted">Q direct MP from m₀: 500·Q·m₀ + 6,250·Q·(Q−1) + 12,500·Q</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Stat buys</div>
+        <div class="card-body">
+          <p class="note"><strong>+1 stat at level x:</strong> cost = 2,000,000 + 75,000 · x</p>
+          <p class="muted">n buys from x₀: 2M·n + 75K·n·x₀ + 37,500·n·(n−1)</p>
+          <p class="muted">STR +25 HP, CON +50 HP, INT +20 MP, WIS +40 MP per point.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>How the optimizer chooses</h3>
+    <p class="note"><strong>Free → CON first.</strong> Free CON saves the cost of the most expensive HP buy on the curve. Free WIS only saves a cheap level-15-ish WIS purchase.</p>
+    <p class="note"><strong>Direct first, then stats.</strong> Direct cost grows with current HP/MP, so paying while low is cheap.</p>
+    <p class="note"><strong>CON vs direct HP.</strong> Direct is cheaper while HP &lt; 4,000 + 150·CON. Most builds stay below.</p>
+    <p class="note"><strong>WIS vs INT.</strong> WIS is twice as efficient per stat point at the same EXP cost. Skip INT.</p>
+    <p class="note"><strong>STR is never optimal.</strong> Same cost as CON, half the HP.</p>
+  </div>
+
+  <footer>Single-file calculator. Edit any value to recompute live.</footer>
+</div>
+
+<script>
+const PRESETS = {
+  char1: { hp: 8549, mp: 3168, hpTarget: 12500, mpTarget: 6250, str: 85, con: 34, int: 8, wis: 17, free: 52 },
+  char2: { hp: 8824, mp: 3343, hpTarget: 14000, mpTarget: 5500, str: 52, con: 56, int: 22, wis: 15, free: 56 },
+  reset: { hp: 0, mp: 0, hpTarget: 0, mpTarget: 0, str: 0, con: 0, int: 0, wis: 0, free: 0 },
+};
+
+function statCost(n, x0) {
+  if (n <= 0) return 0;
+  return 2000000 * n + 75000 * n * x0 + 37500 * n * (n - 1);
+}
+function directHPCost(P, hp0) {
+  if (P <= 0) return 0;
+  return 500 * P * hp0 + 12500 * P * (P - 1);
+}
+function directMPCost(Q, mp0) {
+  if (Q <= 0) return 0;
+  return 500 * Q * mp0 + 6250 * Q * (Q - 1) + 12500 * Q;
+}
+
+function optimize(inp) {
+  const { hp, mp, hpTarget, mpTarget, con, int: intStat, wis, free } = inp;
+  const dHP = Math.max(0, hpTarget - hp);
+  const dMP = Math.max(0, mpTarget - mp);
+
+  const empty = {
+    f_c: 0, f_w: 0, f_i: 0, P: 0, D: 0, W: 0, I: 0, Q: 0,
+    hpCost: 0, mpCost: 0, totalCost: 0,
+    finalHP: hp, finalMP: mp,
+    finalCon: con, finalInt: intStat, finalWis: wis,
+  };
+  if (dHP === 0 && dMP === 0) return empty;
+
+  const N_H = Math.ceil(dHP / 50);
+  let best = null;
+  const fcMax = Math.min(free, N_H);
+
+  for (let f_c = 0; f_c <= fcMax; f_c++) {
+    const remainingFree = free - f_c;
+    for (let f_w = 0; f_w <= remainingFree; f_w++) {
+      const f_i = remainingFree - f_w;
+      const expFifty = N_H - f_c;
+
+      let bestHPCost = Infinity, bestP = 0, bestD = 0;
+      for (let P = 0; P <= expFifty; P++) {
+        const D = expFifty - P;
+        const cost = directHPCost(P, hp) + statCost(D, con + f_c);
+        if (cost < bestHPCost) { bestHPCost = cost; bestP = P; bestD = D; }
+      }
+
+      let bestMPCost = Infinity, bestW = f_w, bestQ = 0, bestI = f_i;
+      const maxW = f_w + 80;
+      const maxI = f_i + 8;
+      for (let W = f_w; W <= maxW; W++) {
+        const W_exp = W - f_w;
+        for (let I = f_i; I <= maxI; I++) {
+          const I_exp = I - f_i;
+          const remaining = dMP - 40 * W - 20 * I;
+          const Q = Math.max(0, Math.ceil(remaining / 25));
+          const cost =
+            statCost(W_exp, wis + f_w) +
+            statCost(I_exp, intStat + f_i) +
+            directMPCost(Q, mp);
+          if (cost < bestMPCost) { bestMPCost = cost; bestW = W; bestQ = Q; bestI = I; }
+        }
+      }
+
+      const total = bestHPCost + bestMPCost;
+      if (!best || total < best.totalCost) {
+        best = {
+          f_c, f_w, f_i,
+          P: bestP, D: bestD,
+          W: bestW, I: bestI, Q: bestQ,
+          hpCost: bestHPCost, mpCost: bestMPCost, totalCost: total,
+          finalHP: hp + 50 * (f_c + bestP + bestD),
+          finalMP: mp + 40 * bestW + 20 * bestI + 25 * bestQ,
+          finalCon: con + f_c + bestD,
+          finalInt: intStat + bestI,
+          finalWis: wis + bestW,
+        };
+      }
+    }
+  }
+  return best || empty;
+}
+
+const fmt = (n) => Math.round(n).toLocaleString();
+const fmtSigned = (n) => n > 0 ? `+${fmt(n)}` : fmt(n);
+
+const FIELD_IDS = ['hp', 'mp', 'hpTarget', 'mpTarget', 'str', 'con', 'int', 'wis', 'free'];
+
+function readInputs() {
+  const get = (id) => Math.max(0, parseInt(document.getElementById(id).value) || 0);
+  const inp = {};
+  for (const id of FIELD_IDS) inp[id] = get(id);
+  return inp;
+}
+
+function render() {
+  const inp = readInputs();
+  const plan = optimize(inp);
+  const dHP = Math.max(0, inp.hpTarget - inp.hp);
+  const dMP = Math.max(0, inp.mpTarget - inp.mp);
+  const targetMet = plan.finalHP >= inp.hpTarget && plan.finalMP >= inp.mpTarget;
+
+  const status = document.getElementById('status');
+  if (targetMet) {
+    status.className = 'pill success';
+    status.textContent = 'Targets met';
+  } else {
+    status.className = 'pill warning';
+    status.textContent = 'Targets impossible with these inputs';
+  }
+
+  document.getElementById('totalCost').textContent = fmt(plan.totalCost);
+  document.getElementById('hpCostStat').textContent = fmt(plan.hpCost);
+  document.getElementById('mpCostStat').textContent = fmt(plan.mpCost);
+  document.getElementById('hpStatLabel').textContent = `HP gain ${fmtSigned(plan.finalHP - inp.hp)} (need +${fmt(dHP)})`;
+  document.getElementById('mpStatLabel').textContent = `MP gain ${fmtSigned(plan.finalMP - inp.mp)} (need +${fmt(dMP)})`;
+  document.getElementById('finalStats').textContent = `${fmt(plan.finalHP)} / ${fmt(plan.finalMP)}`;
+
+  const steps = [];
+  let n = 1;
+  if (plan.P > 0) {
+    steps.push([n++, 'Direct +50 HP buys', `${plan.P}×`,
+      `HP ${fmt(inp.hp)} → ${fmt(inp.hp + 50 * plan.P)}`,
+      fmt(directHPCost(plan.P, inp.hp))]);
+  }
+  if (plan.Q > 0) {
+    steps.push([n++, 'Direct +25 MP buys', `${plan.Q}×`,
+      `MP ${fmt(inp.mp)} → ${fmt(inp.mp + 25 * plan.Q)}`,
+      fmt(directMPCost(plan.Q, inp.mp))]);
+  }
+  const freeParts = [];
+  if (plan.f_c > 0) freeParts.push(`+${plan.f_c} CON`);
+  if (plan.f_w > 0) freeParts.push(`+${plan.f_w} WIS`);
+  if (plan.f_i > 0) freeParts.push(`+${plan.f_i} INT`);
+  const freeUsed = plan.f_c + plan.f_w + plan.f_i;
+  if (freeUsed > 0) {
+    steps.push([n++, 'Spend free stat points', `${freeUsed}`, freeParts.join(', '), '0']);
+  }
+  const W_exp = plan.W - plan.f_w;
+  if (W_exp > 0) {
+    steps.push([n++, 'Buy WIS with EXP', `${W_exp}×`,
+      `WIS ${inp.wis + plan.f_w} → ${inp.wis + plan.W}`,
+      fmt(statCost(W_exp, inp.wis + plan.f_w))]);
+  }
+  const I_exp = plan.I - plan.f_i;
+  if (I_exp > 0) {
+    steps.push([n++, 'Buy INT with EXP', `${I_exp}×`,
+      `INT ${inp.int + plan.f_i} → ${inp.int + plan.I}`,
+      fmt(statCost(I_exp, inp.int + plan.f_i))]);
+  }
+  if (plan.D > 0) {
+    steps.push([n++, 'Buy CON with EXP', `${plan.D}×`,
+      `CON ${inp.con + plan.f_c} → ${inp.con + plan.f_c + plan.D}`,
+      fmt(statCost(plan.D, inp.con + plan.f_c))]);
+  }
+
+  const planRows = steps.length > 0 ? steps : [['—', 'No purchases needed', '', '', '0']];
+  document.getElementById('planTable').innerHTML = planRows.map(r => `
+    <tr>
+      <td class="num">${r[0]}</td>
+      <td>${r[1]}</td>
+      <td class="num">${r[2]}</td>
+      <td>${r[3]}</td>
+      <td class="num">${r[4]}</td>
+    </tr>
+  `).join('');
+
+  const D_exp = plan.D;
+  const statRows = [
+    ['STR', inp.str, 0, 0, inp.str, '+0 HP'],
+    ['CON', inp.con, plan.f_c, D_exp, plan.finalCon, `+${fmt(50 * (plan.f_c + D_exp))} HP`],
+    ['INT', inp.int, plan.f_i, I_exp, plan.finalInt, `+${fmt(20 * plan.I)} MP`],
+    ['WIS', inp.wis, plan.f_w, W_exp, plan.finalWis, `+${fmt(40 * plan.W)} MP`],
+    ['Direct HP', '—', '—', `${plan.P}×`, '—', `+${fmt(50 * plan.P)} HP`],
+    ['Direct MP', '—', '—', `${plan.Q}×`, '—', `+${fmt(25 * plan.Q)} MP`],
+  ];
+  document.getElementById('statsTable').innerHTML = statRows.map(r => `
+    <tr>
+      <td>${r[0]}</td>
+      <td class="num">${typeof r[1] === 'number' ? fmt(r[1]) : r[1]}</td>
+      <td class="num">${typeof r[2] === 'number' ? `+${r[2]}` : r[2]}</td>
+      <td class="num">${typeof r[3] === 'number' ? `+${r[3]}` : r[3]}</td>
+      <td class="num">${typeof r[4] === 'number' ? fmt(r[4]) : r[4]}</td>
+      <td class="num">${r[5]}</td>
+    </tr>
+  `).join('');
+}
+
+document.querySelectorAll('input').forEach(input => {
+  input.addEventListener('input', render);
+});
+
+document.querySelectorAll('.preset').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const preset = PRESETS[btn.dataset.preset];
+    if (!preset) return;
+    for (const id of FIELD_IDS) {
+      document.getElementById(id).value = preset[id];
+    }
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
